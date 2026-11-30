@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://cdn.sheetjs.com https://cdnjs.cloudflare.com 'sha256-/Vw76MxlfIXBB79hKRra4j5IkrXEEcm2KacunmDkKMY='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ATLAS TEXTILE · Pilotage des créances</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Inter:wght@400;600;700&display=swap">
+<style>
+/* === Design system === */
+:root{--fond:#0a0a24;--carte:rgba(0,10,46,.55);--txt:#fff;--prin:#000a2e;--acc:#94aaff;--ok:#3dffa2;--mid:#ffb020;--ko:#ff4d6a;--bord:rgba(148,170,255,.28);
+--s1:8px;--s2:16px;--s3:24px;--s4:32px;--r:20px;--ombre:0 8px 32px rgba(0,0,0,.45);--t-titre:40px;--t-sous:24px;--t-cle:56px;--t-txt:16px;--t-leg:13px}
+*{box-sizing:border-box}html,body{margin:0;height:100%}
+body{background:radial-gradient(circle at 50% 45%,#0e0e34,#0a0a24 55%,#04041a);color:var(--txt);font:var(--t-txt)/1.5 Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+#fond{position:fixed;inset:0;width:100%;height:100%;z-index:0}
+.coque{position:relative;z-index:1;display:grid;grid-template-columns:272px 1fr;min-height:100%}
+.verre{background:var(--carte);border:1px solid var(--bord);border-radius:var(--r);box-shadow:var(--ombre);backdrop-filter:blur(18px) saturate(140%);-webkit-backdrop-filter:blur(18px) saturate(140%)}
+aside{padding:var(--s2);display:flex;flex-direction:column;gap:var(--s2);position:sticky;top:0;height:100vh}
+h1,h2{font-family:Cinzel,serif;margin:0;letter-spacing:.04em}h1{font-size:24px}h2{font-size:var(--t-sous)}
+nav{display:flex;flex-direction:column;gap:var(--s1)}
+nav button{all:unset;cursor:pointer;padding:12px 16px;border-radius:14px;border:1px solid transparent;display:flex;gap:12px;align-items:center}
+nav button:hover{background:rgba(148,170,255,.12)}nav button[aria-current=page]{background:var(--acc);color:var(--prin);font-weight:700}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.sync{padding:var(--s2);display:flex;flex-direction:column;gap:var(--s1);font-size:var(--t-leg)}
+.inter{display:flex;gap:12px;align-items:center;font-size:var(--t-txt)}
+.sw{all:unset;cursor:pointer;width:44px;height:24px;border-radius:12px;background:#555a78;position:relative;transition:background .2s}
+.sw::after{content:"";position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .2s}
+.sw[aria-checked=true]{background:var(--acc)}.sw[aria-checked=true]::after{transform:translateX(20px)}
+.pastille{display:flex;gap:8px;align-items:center;font-weight:600}.pastille i{width:10px;height:10px;border-radius:50%;background:#888;flex:none}
+.pastille.ok i{background:var(--ok);animation:pouls 2s infinite}.pastille.lect i{background:#5cc8ff}.pastille.warn i{background:var(--mid)}.pastille.err i{background:var(--ko)}
+@keyframes pouls{50%{opacity:.35}}
+.btn{all:unset;cursor:pointer;text-align:center;padding:10px 14px;border-radius:12px;border:1px solid var(--bord);font-size:14px}
+.btn:hover{background:rgba(148,170,255,.15)}.btn.pri{background:var(--acc);color:var(--prin);font-weight:700;border-color:var(--acc)}
+main{padding:var(--s3);display:flex;flex-direction:column;gap:var(--s3);min-width:0}
+.titre{display:flex;justify-content:space-between;align-items:end;gap:var(--s2);flex-wrap:wrap}.titre h2{font-size:var(--t-titre)}
+.leg{font-size:var(--t-leg);opacity:.85}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--s2)}
+.kpi{padding:var(--s3);transition:transform .2s}.kpi:hover{transform:translateY(-4px)}
+.kpi .val{font-size:clamp(28px,3.2vw,var(--t-cle));font-weight:700;line-height:1.1;margin:var(--s1) 0}
+.barre{height:8px;border-radius:4px;background:rgba(255,255,255,.14);overflow:hidden}.barre b{display:block;height:100%;border-radius:4px;transition:width .9s}
+.flash{animation:flash 2s}@keyframes flash{30%{box-shadow:0 0 0 3px var(--acc),0 0 36px var(--acc)}}
+.grille{display:grid;grid-template-columns:repeat(2,1fr);gap:var(--s2)}.grille .large{grid-column:1/-1}
+.bloc{padding:var(--s3)}.graph{height:340px}.graph.haut{height:440px}
+.att{display:flex;flex-direction:column;gap:var(--s1)}.att p{margin:0}
+.sq{height:120px;border-radius:var(--r);background:linear-gradient(90deg,rgba(255,255,255,.06),rgba(255,255,255,.16),rgba(255,255,255,.06));background-size:200% 100%;animation:sq 1.4s infinite}@keyframes sq{to{background-position:-200% 0}}
+.toast{position:fixed;right:var(--s3);bottom:var(--s3);z-index:9;padding:var(--s2) var(--s3);max-width:360px}
+@media(max-width:1100px){.kpis{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:820px){.coque{grid-template-columns:1fr;padding-bottom:76px}aside{position:static;height:auto;padding:var(--s1)}
+.kpis,.grille{grid-template-columns:1fr}.titre h2{font-size:28px}
+nav{position:fixed;bottom:0;left:0;right:0;z-index:5;flex-direction:row;background:rgba(0,10,46,.92);padding:8px;border-top:1px solid var(--bord)}
+nav button{flex:1;justify-content:center;font-size:12px;text-align:center;padding:10px 4px}nav button span{display:none}aside h1{font-size:18px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head>
+<body>
+<canvas id="fond" aria-hidden="true"></canvas>
+<div class="coque">
+<aside><h1>ATLAS TEXTILE</h1>
+<nav id="menu" aria-label="Menu principal"></nav>
+<section class="verre sync" aria-label="Synchronisation">
+<div class="inter"><button class="sw" id="sw" role="switch" aria-checked="true" aria-label="Synchronisation"></button><span>Synchronisation</span></div>
+<div class="pastille" id="past"><i></i><span id="etat">En pause</span></div>
+<div id="info" class="leg"></div>
+<button class="btn pri" id="bco">Connecter mon fichier Excel</button>
+<button class="btn" id="bim">Importer un fichier</button>
+<button class="btn" id="brec" hidden>Reconnecter</button>
+<input type="file" id="fic" accept=".xlsx,.xls,.csv" hidden>
+</section></aside>
+<main id="app" aria-live="polite"></main>
+</div>
+<div id="toast" class="verre toast" role="status" hidden></div>
+<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/echarts/5.5.1/echarts.min.js"></script>
+<script>
+'use strict';
+/* === Configuration === */
+const FORMAT_ATTENDU={onglet:'Data',colonnes:{bu:['bu'],client:['client'],fac:['n de facture'],date:['date de facture'],ttc:['montant ttc'],ech:["date d'echeance"],enc:['montant encaisse'],solde:['solde restant du'],tranche:["tranche d'age"]}};
+const BUS=['Filature & Tissage','Confection & Prêt-à-porter','Linge de maison & Export'];
+const VILLES={'Fès':[-5.0,34.03],'Tanger':[-5.8,35.77],'Tétouan':[-5.37,35.57],'El Jadida':[-8.5,33.25],'Nador':[-2.93,35.17],'Béni Mellal':[-6.35,32.34],'Salé':[-6.8,34.05],'Azrou':[-5.2,33.43],'Casablanca':[-7.59,33.57],'Marrakech':[-8.0,31.63],'Kénitra':[-6.58,34.26],'Rabat':[-6.84,34.02],'Agadir':[-9.6,30.42],'Safi':[-9.24,32.3],'Essaouira':[-9.77,31.51],'Oujda':[-1.91,34.68],'Dakhla':[-15.93,23.68],'Tanger Med':[-5.5,35.89]};
+const MAROC=[[-5.9,35.8],[-4.4,35.2],[-3.0,35.4],[-2.2,35.1],[-1.7,34.7],[-1.7,33.0],[-1.2,32.1],[-1.7,30.9],[-3.6,30.2],[-5.5,29.6],[-8.7,28.7],[-8.7,27.7],[-8.7,26.0],[-12.0,26.0],[-12.0,23.4],[-13.1,23.0],[-13.1,21.4],[-16.0,21.4],[-17.1,20.8],[-16.5,22.5],[-14.5,26.0],[-13.2,27.7],[-11.4,28.1],[-9.8,29.9],[-9.6,30.4],[-9.8,31.4],[-9.2,32.3],[-8.5,33.2],[-7.6,33.6],[-6.8,34.0],[-6.3,34.9],[-5.9,35.8]];
+const JOURS=365,CIBLE=60,MAX_OCTETS=10*1048576,MAX_LIGNES=50000;
+const COUL=['#3dffa2','#ffb020','#ff4d6a'],ETIQ=['✔ Bon','▲ Vigilance','✖ Critique'];
+const S={data:null,vue:0,sync:true,h:null,hash:'',mode:'',nom:'',t:0,lm:0,sz:0,busy:false,ch:[]};
+/* === Sécurité === */
+if(top!==self){document.documentElement.style.display='none'}
+const $=s=>document.querySelector(s);
+function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+/* === Outils === */
+const nf=new Intl.NumberFormat('fr-FR',{maximumFractionDigits:1}),n0=new Intl.NumberFormat('fr-FR',{maximumFractionDigits:0});
+const fk=v=>n0.format(Math.round(v/1000))+' k MAD',fj=v=>nf.format(v)+' j',fp=v=>nf.format(v*100)+' %';
+const norm=s=>String(s==null?'':s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[°º]/g,'').replace(/[’‘]/g,"'").replace(/\s+/g,' ').trim().toLowerCase();
+const pause=ms=>new Promise(r=>setTimeout(r,ms));
+function num(v){if(typeof v==='number')return isFinite(v)?v:0;if(v==null)return 0;let s=String(v).trim();if(s[0]==='#')return 0;const neg=/^\(.*\)$/.test(s);s=s.replace(/[()\s\u00a0%]/g,'');s=/,\d{1,2}$/.test(s)?s.replace(/\./g,'').replace(',','.'):s.replace(/,/g,'');const n=parseFloat(s);return isNaN(n)?0:(neg?-n:n)}
+function dt(v){if(v instanceof Date)return v;if(typeof v==='string'){let m=v.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);if(m)return new Date(+m[3],m[2]-1,+m[1]);m=v.match(/^(\d{4})-(\d{2})-(\d{2})/);if(m)return new Date(+m[1],m[2]-1,+m[3])}return null}
+const mois=d=>{const x=new Date(d.getTime()+12*36e5);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')};
+/* === Lecture des données === */
+function lireClasseur(wb){
+ const nom=wb.SheetNames.find(n=>norm(n)==='data');
+ if(!nom)throw new Error("Onglet « Data » introuvable.");
+ const rows=XLSX.utils.sheet_to_json(wb.Sheets[nom],{header:1,raw:true,defval:null,blankrows:true});
+ let h=-1;for(let i=0;i<Math.min(10,rows.length);i++){if(rows[i].some(c=>norm(c)==='n de facture')){h=i;break}}
+ if(h<0)throw new Error("Colonne « N° de facture » introuvable dans l'onglet « Data ».");
+ const H=rows[h].map(norm),col=Object.create(null);
+ for(const k of Object.keys(FORMAT_ATTENDU.colonnes)){const syn=FORMAT_ATTENDU.colonnes[k],i=H.findIndex(x=>syn.includes(x));if(i<0)throw new Error("Colonne « "+syn[0]+" » manquante dans l'onglet « Data ».");col[k]=i}
+ const F=[];
+ for(let i=h+1;i<rows.length;i++){const r=rows[i],f=r[col.fac];if(f==null||!/\d/.test(String(f)))continue;
+  if(F.length>=MAX_LIGNES)throw new Error("Trop de lignes (50 000 maximum).");
+  const d=dt(r[col.date]),e=dt(r[col.ech]);if(!d||!e)continue;
+  F.push({bu:String(r[col.bu]||'').trim(),cl:String(r[col.client]||'').trim(),fac:String(f),d,e,ttc:num(r[col.ttc]),enc:num(r[col.enc]),solde:num(r[col.solde]),tr:norm(r[col.tranche])})}
+ if(!F.length)throw new Error("Aucune facture lisible dans l'onglet « Data ».");
+ const V=new Map(),ic=H.indexOf('code'),iv=H.indexOf('ville',ic);
+ if(ic>=0&&iv>=0)for(let i=h+1;i<rows.length;i++){const r=rows[i];if(r[ic]&&r[ic+1])V.set(String(r[ic+1]).trim(),String(r[iv]||'').trim())}
+ let cl=null;const na=wb.SheetNames.find(n=>norm(n)==='accueil');
+ if(na)for(const r of XLSX.utils.sheet_to_json(wb.Sheets[na],{header:1,raw:true,defval:null})){const i=r.findIndex(c=>norm(c)==='date de cloture');if(i>=0){cl=dt(r.slice(i+1).find(x=>x!=null));break}}
+ if(!cl)throw new Error("Date de clôture introuvable (onglet « Accueil », ligne « Date de clôture »).");
+ return{F,V,cl};
+}
+/* === Calculs === */
+function agg(L,cl){let ca=0,en=0,so=0,ec=0,s90=0,fe=0,ee=0;
+ for(const f of L){ca+=f.ttc;en+=f.enc;so+=f.solde;if(f.solde>0&&f.e<cl)ec+=f.solde;if(f.tr.indexOf('plus de 90')===0)s90+=f.solde;if(f.e<cl){fe+=f.ttc;ee+=f.enc}}
+ const dso=ca?so/ca*JOURS:0,bp=ca?(so-ec)/ca*JOURS:0;
+ return{ca,en,so,ec,s90,dso,bp,add:dso-bp,taux:fe?ee/fe:0,p90:so?s90/so:0}}
+const lvl=(v,g,r)=>v<=g?0:(v>=r?2:1),lvlHaut=(v,g,r)=>v>=g?0:(v<r?2:1);
+function parClient(L,cl,totSo){const m=new Map();for(const f of L){if(!m.has(f.cl))m.set(f.cl,[]);m.get(f.cl).push(f)}
+ return[...m].map(([c,l])=>{const a=agg(l,cl);return{c,dso:a.dso,so:a.so,imp:totSo?a.so/totSo*a.dso/CIBLE*100:0}})}
+function parVille(L,V){const m=new Map();for(const f of L){const v=V.get(f.cl)||'';m.set(v,(m.get(v)||0)+f.ttc)}return m}
+function parMois(L){const m=new Map();for(const f of L){const k=mois(f.d),o=m.get(k)||[0,0];o[0]+=f.solde;o[1]+=f.ttc;m.set(k,o)}return[...m].sort((a,b)=>a[0]<b[0]?-1:1).map(([k,o])=>[k,o[1]?o[0]/o[1]*30:0])}
+function attention(A,CL,vue){const p=[],ecart=Math.max(0,A.dso-CIBLE),tre=Math.max(0,A.so-CIBLE/JOURS*A.ca),top=CL.slice().sort((a,b)=>b.imp-a.imp)[0];
+ p.push([lvl(A.dso,60,90),'Le DSO '+(vue?'de la BU ':'global ')+'atteint '+fj(A.dso)+' pour une cible de 60 j : écart de '+nf.format(ecart)+' j, soit '+fk(tre)+' de trésorerie immobilisée.']);
+ if(top)p.push([lvl(top.imp,5,8),'Client à plus fort impact : '+top.c+' (DSO '+fj(top.dso)+', encours '+fk(top.so)+', indice '+nf.format(top.imp)+').']);
+ p.push([lvl(A.p90,.05,.15),'Les créances de plus de 90 j pèsent '+fp(A.p90)+' de l\'encours ('+fk(A.s90)+') et le retard moyen est de '+fj(A.add)+'.']);return p}
+/* === Affichage === */
+function menu(){const n=$('#menu');n.replaceChildren();['Global',...BUS].forEach((t,i)=>{const b=el('button');b.append(el('span','',['◉','◧','◨','◩'][i]),el('b','',i?'BU '+i:'Global'));if(i)b.append(el('span','',' '+t));b.title=t;if(i===S.vue)b.setAttribute('aria-current','page');b.onclick=()=>{S.vue=i;menu();render()};n.append(b)})}
+function carte(t,v,f,pct,niv,aide){const c=el('div','verre kpi');c.title=aide;c.append(el('div','leg',t),el('div','val',v));const b=el('div','barre'),i=el('b');i.style.width=Math.min(100,Math.max(3,pct))+'%';i.style.background=niv==null?'var(--acc)':COUL[niv];b.append(i);c.append(b,el('div','leg',niv==null?f:ETIQ[niv]+' · '+f));return c}
+function vide(){const d=el('div','verre bloc');d.append(el('h2','','Aucune donnée'),el('p','','Connectez votre fichier Excel pour afficher le tableau de bord.'));const b=el('button','btn pri','Connecter mon fichier Excel');b.onclick=connecter;d.append(b);return d}
+function render(){const a=$('#app');S.ch.forEach(c=>c.dispose());S.ch=[];a.replaceChildren();if(!S.data){a.append(vide());return}
+ const{F,V,cl}=S.data,L=S.vue?F.filter(f=>norm(f.bu)===norm(BUS[S.vue-1])):F,A=agg(L,cl),T=agg(F,cl),CL=parClient(L,cl,T.so);
+ const t=el('div','titre'),g=el('div');g.append(el('h2','',S.vue?BUS[S.vue-1]:'Vue globale'),el('div','leg','ATLAS TEXTILE · clôture au '+cl.toLocaleDateString('fr-FR')+' · 12 mois glissants · montants TTC'));t.append(g);a.append(t);
+ const k=el('div','kpis');k.append(carte('DSO',fj(A.dso),'cible 60 j',A.dso/120*100,lvl(A.dso,60,90),'Encours ÷ CA × 365'),carte('Retard moyen',fj(A.add),'seuil 10 j',A.add/40*100,lvl(A.add,10,20),'DSO − Best Possible DSO'),carte('Créances > 90 j',fp(A.p90),fk(A.s90),A.p90/.3*100,lvl(A.p90,.05,.15),'Créances > 90 j ÷ encours'),carte('Encours clients',fk(A.so),'dont '+fp(A.so?A.ec/A.so:0)+' échu',A.so?A.ec/A.so*100:0,null,'Somme des soldes restant dus'));a.append(k);
+ const gr=el('div','grille'),mk=(titre,cl2)=>{const b=el('div','verre bloc '+(cl2||''));b.append(el('h2','',titre));const d=el('div','graph'+(cl2==='large'?' haut':''));b.append(d);gr.append(b);return d};
+ graph(mk('Taux de recouvrement'),{series:[{type:'gauge',min:0,max:100,startAngle:210,endAngle:-30,progress:{show:true,width:20,roundCap:true,itemStyle:{color:COUL[lvlHaut(A.taux,.9,.8)]}},axisLine:{lineStyle:{width:20,color:[[1,'rgba(255,255,255,.14)']]}},pointer:{show:false},axisTick:{show:false},splitLine:{show:false},axisLabel:{show:false},title:{show:false},detail:{fontSize:56,fontWeight:700,fontFamily:'Inter',color:'#fff',offsetCenter:[0,'8%'],formatter:v=>nf.format(v)+' %'},data:[{value:+(A.taux*100).toFixed(1)}]}]});
+ const vi=parVille(L,V),pts=[...vi].filter(([v])=>VILLES[v]).map(([v,x])=>({name:v,value:[...VILLES[v],x]})),mx=Math.max(1,...pts.map(p=>p.value[2]));
+ echarts.registerMap('MA',{type:'FeatureCollection',features:[{type:'Feature',properties:{name:'Maroc'},geometry:{type:'Polygon',coordinates:[MAROC.concat([MAROC[0]])]}}]});
+ graph(mk('Chiffre d\'affaires par ville','large'),{tooltip:{formatter:p=>p.name+' : '+fk(p.value[2])},geo:{map:'MA',aspectScale:1,roam:false,itemStyle:{areaColor:'rgba(148,170,255,.14)',borderColor:'#94aaff',borderWidth:1.5},emphasis:{disabled:true}},series:[{type:'effectScatter',coordinateSystem:'geo',data:pts,symbolSize:v=>10+22*v[2]/mx,rippleEffect:{scale:2.5},itemStyle:{color:'#3dffa2',shadowBlur:14,shadowColor:'#3dffa2'},label:{show:true,formatter:p=>p.name,position:'right',color:'#fff',fontSize:12}}]});
+ if(S.vue){const M=parMois(L);graph(mk('Tendance du solde restant dû par mois de facturation'),{tooltip:{trigger:'axis',valueFormatter:v=>nf.format(v)+' j'},grid:{left:48,right:16,top:24,bottom:32},xAxis:{type:'category',data:M.map(m=>m[0]),boundaryGap:false},yAxis:{type:'value',name:'jours de CA',splitLine:{lineStyle:{color:'rgba(255,255,255,.1)'}}},series:[{type:'line',smooth:true,data:M.map(m=>+m[1].toFixed(1)),itemStyle:{color:'#94aaff'},lineStyle:{width:3},areaStyle:{color:new echarts.graphic.LinearGradient(0,0,0,1,[{offset:0,color:'rgba(148,170,255,.6)'},{offset:1,color:'rgba(148,170,255,0)'}])}}]});
+  const imp=CL.slice(0,8);graph(mk('Indice d\'impact par client'),radar(imp,'imp','Indice d\'impact',8))}
+ else{const top=CL.slice().sort((x,y)=>y.dso-x.dso).slice(0,8);graph(mk('Dispatch du DSO · 8 clients les plus lents'),radar(top,'dso','DSO (j)',CIBLE))}
+ a.append(gr);
+ const at=el('div','verre bloc att');at.append(el('h2','','Points d\'attention'));attention(A,CL,S.vue).forEach(([n,x])=>at.append(el('p','',ETIQ[n]+' · '+x)));a.append(at)}
+function radar(L,key,nom,ref){const mx=Math.max(ref,...L.map(c=>c[key]))*1.15;return{tooltip:{},radar:{indicator:L.map(c=>({name:c.c,max:mx})),radius:'62%',axisName:{color:'#fff',fontSize:12},splitLine:{lineStyle:{color:'rgba(148,170,255,.3)'}},splitArea:{show:false}},series:[{type:'radar',name:nom,data:[{value:L.map(c=>+c[key].toFixed(1)),name:nom,areaStyle:{color:'rgba(148,170,255,.35)'},lineStyle:{color:'#94aaff',width:3},itemStyle:{color:'#94aaff'}},{value:L.map(()=>ref),name:'Repère',lineStyle:{color:'#ffb020',type:'dashed'},itemStyle:{color:'#ffb020'},symbol:'none'}]}]}}
+function graph(d,opt){const c=echarts.init(d,null,{renderer:'canvas'});opt.textStyle={color:'#fff',fontFamily:'Inter'};opt.backgroundColor='transparent';c.setOption(opt);S.ch.push(c);new ResizeObserver(()=>c.resize()).observe(d)}
+function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(toast.i);toast.i=setTimeout(()=>{t.hidden=true},5000)}
+function flash(){document.querySelectorAll('.kpi').forEach(k=>k.classList.add('flash'));setTimeout(()=>document.querySelectorAll('.kpi').forEach(k=>k.classList.remove('flash')),2000)}
+/* === Synchronisation === */
+function setEtat(k,m){const p=$('#past');p.className='pastille '+k;$('#etat').textContent=m||({ok:'Synchronisé',pause:'En pause',lect:'Lecture en cours…',warn:'Reconnexion nécessaire',err:'Fichier illisible : dernières données conservées'})[k];$('#brec').hidden=k!=='warn';
+ $('#info').textContent=S.nom?S.nom+' · mode '+S.mode+(S.t?' · mis à jour à '+new Date(S.t).toLocaleTimeString('fr-FR'):''):'Aucun fichier connecté'}
+async function sha(b){const h=await crypto.subtle.digest('SHA-256',b);return[...new Uint8Array(h)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+function comparer(o,n){if(!o)return null;const m=new Map(o.F.map(f=>[f.fac,f.ttc+'|'+f.enc]));let a=0,x=0;n.F.forEach(f=>{if(!m.has(f.fac))a++;else if(m.get(f.fac)!==f.ttc+'|'+f.enc)x++});return a||x?x+' ligne(s) modifiée(s), '+a+' ajoutée(s)':null}
+async function traiter(file,mode,nom){
+ const ext=String(nom||file.name||'').split('.').pop().toLowerCase();
+ if(!['xlsx','xls','csv'].includes(ext))throw new Error('Format refusé : utilisez .xlsx, .xls ou .csv.');
+ if(file.size>MAX_OCTETS)throw new Error('Fichier trop volumineux (10 Mo maximum).');
+ const buf=await file.arrayBuffer(),hs=await sha(buf);S.mode=mode;S.nom=nom||file.name;if(hs===S.hash){S.t=Date.now();return}
+ let wb;try{wb=XLSX.read(buf,{type:'array',cellDates:true,cellFormula:false,bookVBA:false})}catch(e){throw new Error('Fichier illisible : ce n\'est pas un classeur valide.')}
+ const d=lireClasseur(wb),df=comparer(S.data,d);S.data=d;S.hash=hs;S.t=Date.now();render();if(df){toast('Données mises à jour à '+new Date().toLocaleTimeString('fr-FR')+' : '+df);flash()}}
+async function lireDirect(){for(let i=0;i<3;i++){try{const f=await S.h.getFile();S.lm=f.lastModified;S.sz=f.size;await traiter(f,'direct',f.name);return}catch(e){if(e.name==='NotReadableError'&&i<2){await pause(333);continue}throw e}}}
+function erreur(e){if(e&&(e.name==='NotAllowedError'||e.name==='NotFoundError'||e.name==='SecurityError'))setEtat('warn');else setEtat('err','Fichier illisible : '+(e&&e.message&&/[«é]/.test(e.message)||/refusé|volumineux|illisible|manquante|introuvable|Aucune|Trop/.test(e&&e.message||'')?e.message:'lecture impossible.'))}
+async function tick(){if(!S.sync||S.busy)return;S.busy=true;try{
+ if(S.h){const f=await S.h.getFile();if(f.lastModified!==S.lm||f.size!==S.sz){setEtat('lect');await pause(700);const g=await S.h.getFile();if(g.lastModified===f.lastModified&&g.size===f.size){await lireDirect()}}setEtat('ok')}
+ else if(S.mode==='en ligne'){const r=await fetch('donnees.xlsx',{cache:'no-cache'});if(r.ok){await traiter(await r.blob(),'en ligne','donnees.xlsx');setEtat('ok')}}
+ }catch(e){erreur(e)}S.busy=false}
+async function connecter(){if(!window.showOpenFilePicker){toast('Le suivi en direct fonctionne avec Chrome ou Edge sur ordinateur. Ici, importez à nouveau le fichier après chaque modification.');return $('#fic').click()}
+ try{const[h]=await showOpenFilePicker({multiple:false,types:[{description:'Classeur Excel',accept:{'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet':['.xlsx']}}]});S.h=h;hSet(h);setEtat('lect');await lireDirect();setEtat('ok')}catch(e){if(e.name!=='AbortError')erreur(e)}}
+const idb=()=>new Promise((ok,ko)=>{const r=indexedDB.open('atlas',1);r.onupgradeneeded=()=>r.result.createObjectStore('h');r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error)});
+async function hGet(){const d=await idb();return new Promise(ok=>{const q=d.transaction('h').objectStore('h').get('f');q.onsuccess=()=>ok(q.result||null);q.onerror=()=>ok(null)})}
+async function hSet(h){try{const d=await idb();d.transaction('h','readwrite').objectStore('h').put(h,'f')}catch(e){}}
+async function importer(f){try{S.h=null;setEtat('lect');await traiter(f,'import',f.name);setEtat('pause','Import effectué')}catch(e){erreur(e)}}
+/* === Démarrage === */
+$('#sw').onclick=function(){S.sync=this.getAttribute('aria-checked')!=='true';this.setAttribute('aria-checked',S.sync);try{localStorage.setItem('sync',S.sync?'1':'0')}catch(e){}if(S.sync)tick();else setEtat('pause')};
+$('#bco').onclick=connecter;$('#bim').onclick=()=>$('#fic').click();$('#fic').onchange=e=>{if(e.target.files[0])importer(e.target.files[0]);e.target.value=''};
+$('#brec').onclick=async()=>{try{if(S.h&&await S.h.requestPermission({mode:'read'})==='granted'){setEtat('lect');await lireDirect();setEtat('ok')}}catch(e){erreur(e)}};
+addEventListener('dragover',e=>e.preventDefault());
+addEventListener('drop',async e=>{e.preventDefault();const it=e.dataTransfer.items&&e.dataTransfer.items[0];if(it&&it.getAsFileSystemHandle){try{const h=await it.getAsFileSystemHandle();if(h&&h.kind==='file'){S.h=h;hSet(h);await lireDirect();setEtat('ok');return}}catch(x){}}if(e.dataTransfer.files[0])importer(e.dataTransfer.files[0])});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()});
+(async function init(){menu();let v=null;try{v=localStorage.getItem('sync')}catch(e){}if(v==='0'){S.sync=false;$('#sw').setAttribute('aria-checked','false')}
+ const sk=el('div','sq');$('#app').append(sk);
+ try{S.h=await hGet()}catch(e){}
+ try{if(S.h){if(await S.h.queryPermission({mode:'read'})==='granted'){await lireDirect();setEtat('ok')}else{setEtat('warn')}}
+  else if(location.protocol.indexOf('http')===0){const r=await fetch('donnees.xlsx',{cache:'no-cache'});if(r.ok){await traiter(await r.blob(),'en ligne','donnees.xlsx');setEtat('ok')}}}catch(e){erreur(e)}
+ if(!S.data)render();if(!S.sync)setEtat('pause');
+ setInterval(()=>{if(S.h)tick()},2000);setInterval(()=>{if(!S.h&&S.mode==='en ligne')tick()},location.hostname==='localhost'?3000:60000);
+ setInterval(()=>{if(S.t&&S.sync&&$('#past').classList.contains('ok'))$('#etat').textContent='Synchronisé · il y a '+Math.round((Date.now()-S.t)/1000)+' s'},1000)})();
+/* === Fond d'étoiles (WebGL natif) === */
+(function(){const c=$('#fond'),g=c.getContext('webgl',{alpha:true,premultipliedAlpha:false});if(!g)return;const N=700,D=new Float32Array(N*4);
+ for(let i=0;i<N;i++){D[i*4]=(Math.random()-.5)*4.4;D[i*4+1]=(Math.random()-.5)*3.2;D[i*4+2]=Math.random();D[i*4+3]=.5+Math.pow(Math.random(),1.4)*2.5}
+ const sh=(t,s)=>{const o=g.createShader(t);g.shaderSource(o,s);g.compileShader(o);return o},p=g.createProgram();
+ g.attachShader(p,sh(g.VERTEX_SHADER,'attribute vec4 a;uniform float t,r,k;uniform vec2 m;varying float v;varying vec3 c;void main(){float cs=cos(r),sn=sin(r);vec2 q=vec2(a.x*cs-a.y*sn,a.x*sn+a.y*cs)*vec2(1.0/k,1.0)*.55;vec2 d=q-m;q+=normalize(d+vec2(.0001))*smoothstep(.45,.0,length(d))*.12;gl_Position=vec4(q,0.,1.);gl_PointSize=1.5+a.w*1.6;v=.55+.45*sin(t*1.6+a.z*6.2831);c=a.z<.33?vec3(.68,.96,.81):(a.z<.66?vec3(.37,.9,.63):vec3(.92,1.,.95));}'));
+ g.attachShader(p,sh(g.FRAGMENT_SHADER,'precision mediump float;varying float v;varying vec3 c;void main(){float d=length(gl_PointCoord-.5);if(d>.5)discard;float s=pow(1.-d*2.,3.);gl_FragColor=vec4(c*1.5,s*v);}'));
+ g.linkProgram(p);g.useProgram(p);const b=g.createBuffer();g.bindBuffer(g.ARRAY_BUFFER,b);g.bufferData(g.ARRAY_BUFFER,D,g.STATIC_DRAW);const a=g.getAttribLocation(p,'a');g.enableVertexAttribArray(a);g.vertexAttribPointer(a,4,g.FLOAT,false,0,0);
+ g.enable(g.BLEND);g.blendFunc(g.SRC_ALPHA,g.ONE);const U=n=>g.getUniformLocation(p,n),mv=[9,9],red=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ addEventListener('mousemove',e=>{mv[0]=e.clientX/innerWidth*2-1;mv[1]=-(e.clientY/innerHeight*2-1)});
+ function dessiner(t){const dpr=Math.min(devicePixelRatio||1,2);c.width=innerWidth*dpr;c.height=innerHeight*dpr;g.viewport(0,0,c.width,c.height);g.clearColor(0,0,0,0);g.clear(g.COLOR_BUFFER_BIT);
+  g.uniform1f(U('t'),t);g.uniform1f(U('r'),t*.02);g.uniform1f(U('k'),innerWidth/innerHeight);g.uniform2f(U('m'),mv[0]*innerWidth/innerHeight*.55*1.0,mv[1]*.55);g.drawArrays(g.POINTS,0,N)}
+ function boucle(){dessiner(performance.now()/1000);requestAnimationFrame(boucle)}red?dessiner(0):boucle()})();
+</script></body></html>
